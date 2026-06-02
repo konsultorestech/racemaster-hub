@@ -9,6 +9,9 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@clerk/nextjs": "^7.4.2",
+    "@google/genai": "^2.7.0",
+    "@hookform/resolvers": "^5.4.0",
     "@sentry/nextjs": "^10.55.0",
     "@stripe/stripe-js": "^9.7.0",
     "@supabase/supabase-js": "^2.106.2",
@@ -18,14 +21,17 @@
     "date-fns": "^4.4.0",
     "lucide-react": "^1.17.0",
     "next": "16.2.7",
+    "next-intl": "^4.13.0",
     "papaparse": "^5.5.3",
     "postcss": "^8.5.15",
     "qrcode": "^1.5.4",
     "react": "19.2.4",
     "react-dom": "19.2.4",
+    "react-hook-form": "^7.77.0",
     "resend": "^6.12.4",
     "stripe": "^22.2.0",
     "tailwind-merge": "^3.6.0",
+    "zod": "^4.4.3",
     "zustand": "^5.0.14"
   },
   "devDependencies": {
