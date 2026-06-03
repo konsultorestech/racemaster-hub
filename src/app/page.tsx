@@ -494,9 +494,22 @@ export default async function HomePage() {
       {/* ============ Footer ============ */}
       <footer className="bg-zinc-950 text-zinc-400 border-t border-white/10">
         <div className="mx-auto max-w-6xl px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-sm">
-            &copy; 2026 RaceMaster Hub. Hecho con 🏁 en Venezuela.
-          </p>
+          <div className="text-sm text-center sm:text-left space-y-1">
+            <p>
+              &copy; 2026 RaceMaster Hub. Hecho con ❤️ en Falcón, Venezuela.
+            </p>
+            <p className="text-xs text-zinc-500">
+              By{" "}
+              <a
+                href="https://konsultores.tech/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-lime-400 hover:text-lime-300 transition-colors"
+              >
+                Konsultores Tech
+              </a>
+            </p>
+          </div>
           <div className="flex gap-6 text-sm">
             <Link href="#" className="hover:text-white">
               Términos
