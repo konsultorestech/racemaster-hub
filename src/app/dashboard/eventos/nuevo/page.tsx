@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { createEventAction } from "@/lib/actions/events";
 
 // Schema de validacion con zod.
 // Cuando conectemos Supabase, este mismo schema se reutiliza en el server.
@@ -63,13 +64,20 @@ export default function NewEventPage() {
 
   const discipline = watch("discipline");
 
+  const [serverError, setServerError] = useState<string | null>(null);
+
   async function onSubmit(values: EventFormValues) {
-    // Mock: por ahora solo simulamos la creacion.
-    // En Sprint 2 esto sera un Server Action que escribe en Supabase.
-    await new Promise((r) => setTimeout(r, 800));
-    console.log("Evento a crear:", values);
+    setServerError(null);
+    const result = await createEventAction(values);
+    if (!result.ok) {
+      setServerError(result.error);
+      return;
+    }
     setSubmitted(true);
-    setTimeout(() => router.push("/dashboard/eventos"), 1500);
+    setTimeout(
+      () => router.push(`/e/${result.eventSlug}`),
+      1500,
+    );
   }
 
   if (submitted) {
@@ -78,9 +86,9 @@ export default function NewEventPage() {
         <Card>
           <CardContent className="pt-8 text-center space-y-3">
             <div className="text-5xl">🏁</div>
-            <h2 className="text-xl font-bold">Evento guardado en mock</h2>
+            <h2 className="text-xl font-bold">Evento creado</h2>
             <p className="text-sm text-zinc-500">
-              En Sprint 2 esto se persistira en Supabase. Redirigiendo...
+              Te llevamos a su pagina publica...
             </p>
           </CardContent>
         </Card>
@@ -260,6 +268,14 @@ export default function NewEventPage() {
         </Card>
 
         <Separator />
+
+        {serverError && (
+          <Card className="border-red-300 bg-red-50">
+            <CardContent className="pt-4 text-sm text-red-700">
+              {serverError}
+            </CardContent>
+          </Card>
+        )}
 
         <div className="flex items-center justify-end gap-3">
           <Button asChild variant="outline" type="button">

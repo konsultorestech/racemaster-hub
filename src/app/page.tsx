@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { getPublishedEvents } from "@/lib/mock/events";
+import { listPublishedEvents } from "@/lib/db/events";
 
 const features = [
   {
@@ -53,8 +53,8 @@ const features = [
   },
 ];
 
-export default function HomePage() {
-  const featured = getPublishedEvents();
+export default async function HomePage() {
+  const featured = await listPublishedEvents();
 
   return (
     <div className="flex flex-col">
@@ -144,7 +144,7 @@ export default function HomePage() {
                   <div
                     className="h-40 bg-cover bg-center"
                     style={{
-                      backgroundImage: `url(${event.coverImageUrl})`,
+                      backgroundImage: `url(${event.cover_image_url ?? ""})`,
                     }}
                   />
                   <CardContent className="pt-4 space-y-2">
@@ -152,7 +152,7 @@ export default function HomePage() {
                       <Badge variant="outline" className="capitalize">
                         {event.discipline}
                       </Badge>
-                      <Badge variant="secondary">{event.distanceKm}K</Badge>
+                      <Badge variant="secondary">{event.distance_km}K</Badge>
                     </div>
                     <h3 className="font-semibold group-hover:text-orange-600 transition-colors">
                       {event.name}

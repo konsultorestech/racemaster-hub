@@ -11,20 +11,20 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { getAllEvents } from "@/lib/mock/events";
+import { listEventsByOrganizer } from "@/lib/db/events";
+import { ensureOrganizerForCurrentUser } from "@/lib/actions/organizer";
 
-// Overview privado del organizador.
-// Por ahora con datos mock; en Sprint 2 leera de Supabase.
 export default async function DashboardOverviewPage() {
   const user = await currentUser();
-  const events = getAllEvents();
+  const organizer = await ensureOrganizerForCurrentUser();
+  const events = organizer ? await listEventsByOrganizer(organizer.id) : [];
 
   const totalRegistered = events.reduce(
-    (sum, e) => sum + e.registeredCount,
+    (sum, e) => sum + e.registered_count,
     0,
   );
   const totalRevenueUsd = events.reduce(
-    (sum, e) => sum + e.registeredCount * e.priceUsd,
+    (sum, e) => sum + e.registered_count * Number(e.price_usd),
     0,
   );
   const activeEvents = events.filter((e) => e.status === "published").length;
@@ -58,13 +58,21 @@ export default async function DashboardOverviewPage() {
 
   return (
     <div className="p-6 lg:p-10 space-y-8">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
           <p className="text-sm text-zinc-500">Bienvenido de vuelta</p>
           <h1 className="text-2xl font-bold">
             Hola, {user?.firstName ?? "corredor"} 🏁
           </h1>
+          {organizer && (
+            <p className="text-xs text-zinc-500 mt-1">
+              Operando como{" "}
+              <span className="font-medium text-zinc-700">
+                {organizer.name}
+              </span>{" "}
+              · plan {organizer.plan}
+            </p>
+          )}
         </div>
         <Button asChild className="rounded-full">
           <Link href="/dashboard/eventos/nuevo">
@@ -74,7 +82,6 @@ export default async function DashboardOverviewPage() {
         </Button>
       </div>
 
-      {/* Stats */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((stat) => (
           <Card key={stat.label}>
@@ -89,7 +96,6 @@ export default async function DashboardOverviewPage() {
         ))}
       </div>
 
-      {/* Próximas acciones */}
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Proximos pasos</CardTitle>
@@ -97,12 +103,7 @@ export default async function DashboardOverviewPage() {
         <CardContent className="space-y-3">
           {[
             {
-              label: "Conecta tu Supabase para guardar eventos de verdad",
-              done: false,
-              href: "#",
-            },
-            {
-              label: "Conecta una pasarela de pago",
+              label: "Conecta una pasarela de pago (Stripe / Pago Movil)",
               done: false,
               href: "#",
             },
@@ -115,6 +116,11 @@ export default async function DashboardOverviewPage() {
               label: "Crea tu primer evento",
               done: events.length > 0,
               href: "/dashboard/eventos/nuevo",
+            },
+            {
+              label: "Publica el evento para abrir inscripciones",
+              done: events.some((e) => e.status === "published"),
+              href: "/dashboard/eventos",
             },
           ].map((step) => (
             <Link
@@ -146,7 +152,6 @@ export default async function DashboardOverviewPage() {
         </CardContent>
       </Card>
 
-      {/* Recent events */}
       <div>
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-semibold">Tus eventos recientes</h2>
@@ -157,32 +162,54 @@ export default async function DashboardOverviewPage() {
             </Link>
           </Button>
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {events.slice(0, 3).map((event) => (
-            <Card key={event.id}>
-              <CardContent className="pt-6">
-                <Badge
-                  variant={event.status === "published" ? "default" : "secondary"}
-                  className="mb-2 capitalize"
-                >
-                  {event.status === "published" ? "Publicado" : "Borrador"}
-                </Badge>
-                <h3 className="font-semibold mb-1">{event.name}</h3>
-                <p className="text-sm text-zinc-500 mb-3">
-                  {new Date(event.date).toLocaleDateString("es-VE", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })}
-                </p>
-                <div className="text-sm text-zinc-600">
-                  <span className="font-semibold">{event.registeredCount}</span>{" "}
-                  / {event.maxParticipants} inscritos
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        {events.length === 0 ? (
+          <Card>
+            <CardContent className="pt-6 text-center py-12">
+              <Calendar className="h-12 w-12 mx-auto text-zinc-300 mb-3" />
+              <p className="font-medium mb-1">Aun no tienes eventos</p>
+              <p className="text-sm text-zinc-500 mb-4">
+                Crea tu primer evento para empezar a recibir inscripciones.
+              </p>
+              <Button asChild>
+                <Link href="/dashboard/eventos/nuevo">
+                  <Plus className="h-4 w-4 mr-1" />
+                  Crear evento
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {events.slice(0, 3).map((event) => (
+              <Card key={event.id}>
+                <CardContent className="pt-6">
+                  <Badge
+                    variant={
+                      event.status === "published" ? "default" : "secondary"
+                    }
+                    className="mb-2 capitalize"
+                  >
+                    {event.status === "published" ? "Publicado" : "Borrador"}
+                  </Badge>
+                  <h3 className="font-semibold mb-1">{event.name}</h3>
+                  <p className="text-sm text-zinc-500 mb-3">
+                    {new Date(event.date).toLocaleDateString("es-VE", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </p>
+                  <div className="text-sm text-zinc-600">
+                    <span className="font-semibold">
+                      {event.registered_count}
+                    </span>{" "}
+                    / {event.max_participants} inscritos
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
