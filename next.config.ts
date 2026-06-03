@@ -21,10 +21,4 @@ export default withSentryConfig(nextConfig, {
 
   // Sube tambien los chunks de cliente para mejor stacktrace
   widenClientFileUpload: true,
-
-  // Oculta los source maps al publico (recomendado)
-  hideSourceMaps: true,
-
-  // Quita el logger de Sentry del bundle de produccion
-  disableLogger: true,
 });

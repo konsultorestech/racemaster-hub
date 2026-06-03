@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import {
   ClerkProvider,
-  SignedIn,
-  SignedOut,
+  Show,
   SignInButton,
   SignUpButton,
   UserButton,
@@ -47,8 +46,8 @@ export default function RootLayout({
             </Link>
 
             <nav className="flex items-center gap-3">
-              {/* SignedOut: solo visible si NO hay sesion */}
-              <SignedOut>
+              {/* Solo visible si NO hay sesion */}
+              <Show when="signed-out">
                 <SignInButton mode="modal">
                   <button
                     type="button"
@@ -65,19 +64,20 @@ export default function RootLayout({
                     Sign up
                   </button>
                 </SignUpButton>
-              </SignedOut>
+              </Show>
 
-              {/* SignedIn: solo visible si HAY sesion */}
-              <SignedIn>
+              {/* Solo visible si HAY sesion */}
+              <Show when="signed-in">
                 <Link
                   href="/dashboard"
                   className="text-sm font-medium hover:underline"
                 >
                   Dashboard
                 </Link>
-                {/* UserButton: avatar con menu de usuario */}
-                <UserButton afterSignOutUrl="/" />
-              </SignedIn>
+                {/* UserButton: avatar con menu de usuario.
+                    El redirect post-logout se configura via NEXT_PUBLIC_CLERK_* en .env.local */}
+                <UserButton />
+              </Show>
             </nav>
           </header>
 
