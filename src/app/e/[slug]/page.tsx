@@ -29,6 +29,10 @@ const STANDARD_CATEGORIES = [
   { id: "mayors", name: "Mayors", minAge: 40, maxAge: 99 },
 ];
 
+// Garantiza que la pagina lee siempre datos frescos de Supabase
+// (no se cachea estaticamente). Importante mientras editamos por SQL.
+export const dynamic = "force-dynamic";
+
 type Params = Promise<{ slug: string }>;
 
 export default async function PublicEventPage({ params }: { params: Params }) {

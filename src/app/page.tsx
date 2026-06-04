@@ -17,6 +17,10 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { listPublishedEvents } from "@/lib/db/events";
 
+// Datos frescos en cada visita (no cachear). Critico mientras hay
+// pocos eventos y cualquier cambio en BD debe verse al instante.
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const featured = await listPublishedEvents();
 
