@@ -35,7 +35,7 @@ select
   org.id,
   'ruta-cataratas-rio-hueque-2026',
   'Ruta Cataratas Rio Hueque 2026',
-  '2026-03-15T07:00:00.000Z',
+  '2026-06-13T07:00:00.000Z',
   'Cabure, Sierra de San Luis',
   'Falcon',
   'trail',
@@ -45,7 +45,7 @@ select
   0,
   100,
   23,
-  'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=1200&q=80',
+  'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEisuvhrfnFUkkpXJ0-l7sVsVzf8BfycymCweD3wrn1MNA6vaL5G0HgqCLFHKlSXxikfBK-G-asJgMPuyfalu9ZK-SuAC-rlUGUzIXPbd2fxNd_NF_cOl_2y_odJH4o1K4UL79AYhCIDcl8v/s1600/Espectacular+I.JPG',
   'published',
   array[
     'Hidratacion en ruta',
