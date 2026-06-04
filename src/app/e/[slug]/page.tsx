@@ -162,17 +162,30 @@ export default async function PublicEventPage({ params }: { params: Params }) {
         </div>
 
         <aside className="lg:sticky lg:top-6 lg:self-start">
-          <Card className="border-2 border-orange-600">
+          <Card className="border-2 border-lime-500">
             <CardContent className="pt-6 space-y-4">
               <div>
-                <p className="text-sm text-zinc-500">Precio de inscripcion</p>
-                <div className="flex items-baseline gap-2 mt-1">
-                  <span className="text-3xl font-bold">${event.price_usd}</span>
-                  <span className="text-zinc-500">o</span>
-                  <span className="text-xl font-semibold">
-                    Bs. {event.price_ves}
-                  </span>
-                </div>
+                <p className="text-sm text-zinc-500">Precio de inscripción</p>
+                {Number(event.price_usd) === 0 && Number(event.price_ves) === 0 ? (
+                  <div className="mt-1">
+                    <span className="text-4xl font-black text-lime-600">
+                      Gratis
+                    </span>
+                    <p className="text-xs text-zinc-500 mt-1">
+                      Evento entre panas, sin costo de inscripción
+                    </p>
+                  </div>
+                ) : (
+                  <div className="flex items-baseline gap-2 mt-1">
+                    <span className="text-3xl font-bold">
+                      ${event.price_usd}
+                    </span>
+                    <span className="text-zinc-500">o</span>
+                    <span className="text-xl font-semibold">
+                      Bs. {event.price_ves}
+                    </span>
+                  </div>
+                )}
               </div>
 
               <Separator />
@@ -180,7 +193,7 @@ export default async function PublicEventPage({ params }: { params: Params }) {
               <Button
                 asChild
                 size="lg"
-                className="w-full rounded-full bg-orange-600 hover:bg-orange-700"
+                className="w-full rounded-full bg-lime-500 hover:bg-lime-600 text-zinc-950"
               >
                 <Link href={`/e/${event.slug}/inscripcion`}>
                   Inscribirme ahora

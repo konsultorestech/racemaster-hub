@@ -253,14 +253,11 @@ export default async function HomePage() {
         <div className="mx-auto max-w-6xl px-6 py-24">
           <div className="flex items-end justify-between mb-10 flex-wrap gap-4">
             <div>
-              <Badge variant="secondary" className="rounded-full mb-4">
-                <Calendar className="h-3 w-3 mr-1" />
+              <h2 className="text-4xl sm:text-6xl font-black tracking-tight flex items-center gap-3">
+                <Calendar className="h-10 w-10 text-lime-500" />
                 Próximos eventos
-              </Badge>
-              <h2 className="text-4xl sm:text-5xl font-black tracking-tight">
-                Carreras abiertas
               </h2>
-              <p className="text-zinc-600 mt-2 max-w-xl">
+              <p className="text-zinc-600 mt-3 max-w-xl">
                 Lo que está pasando en RaceMaster Hub ahora mismo.
               </p>
             </div>
@@ -368,6 +365,8 @@ export default async function HomePage() {
               {
                 tier: "Junior",
                 price: "Gratis",
+                priceSuffix: "para siempre",
+                annual: null,
                 tagline: "Para empezar",
                 perks: [
                   "Hasta 50 miembros",
@@ -378,7 +377,9 @@ export default async function HomePage() {
               },
               {
                 tier: "Senior",
-                price: "Pronto",
+                price: "$4.99",
+                priceSuffix: "/mes",
+                annual: "o $41.93/año · ahorras 30%",
                 tagline: "Clubes en crecimiento",
                 perks: [
                   "Hasta 250 miembros",
@@ -390,7 +391,9 @@ export default async function HomePage() {
               },
               {
                 tier: "Mayors",
-                price: "Pronto",
+                price: "$9.99",
+                priceSuffix: "/mes",
+                annual: "o $83.92/año · ahorras 30%",
                 tagline: "Clubes grandes",
                 perks: [
                   "Hasta 1.000 miembros",
@@ -422,15 +425,37 @@ export default async function HomePage() {
                     {plan.tagline}
                   </p>
                   <h3 className="text-3xl font-black mt-1">{plan.tier}</h3>
-                  <p
-                    className={
-                      plan.highlight
-                        ? "text-2xl font-bold mt-2"
-                        : "text-2xl font-bold text-lime-400 mt-2"
-                    }
-                  >
-                    {plan.price}
-                  </p>
+                  <div className="mt-3 flex items-baseline gap-1">
+                    <span
+                      className={
+                        plan.highlight
+                          ? "text-4xl font-black"
+                          : "text-4xl font-black text-lime-400"
+                      }
+                    >
+                      {plan.price}
+                    </span>
+                    <span
+                      className={
+                        plan.highlight
+                          ? "text-sm text-zinc-700"
+                          : "text-sm text-zinc-400"
+                      }
+                    >
+                      {plan.priceSuffix}
+                    </span>
+                  </div>
+                  {plan.annual && (
+                    <p
+                      className={
+                        plan.highlight
+                          ? "text-xs mt-1 font-medium text-zinc-700"
+                          : "text-xs mt-1 font-medium text-lime-300"
+                      }
+                    >
+                      {plan.annual}
+                    </p>
+                  )}
                 </div>
                 <ul className="space-y-3">
                   {plan.perks.map((perk) => (
