@@ -118,6 +118,101 @@ export type Database = {
           },
         ];
       };
+      inscriptions: {
+        Row: {
+          id: string;
+          event_id: string;
+          full_name: string;
+          email: string;
+          phone: string | null;
+          document_id: string | null;
+          birthdate: string;
+          gender: "M" | "F" | "X" | null;
+          t_shirt_size: "XS" | "S" | "M" | "L" | "XL" | "XXL" | null;
+          emergency_contact_name: string | null;
+          emergency_contact_phone: string | null;
+          category: "junior" | "senior" | "mayors";
+          bib_number: number;
+          payment_status: "pending" | "confirmed" | "failed";
+          payment_method:
+            | "pago_movil"
+            | "transferencia"
+            | "stripe"
+            | "free"
+            | null;
+          payment_amount_ves: number;
+          payment_amount_usd: number;
+          payment_reference: string | null;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          event_id: string;
+          full_name: string;
+          email: string;
+          phone?: string | null;
+          document_id?: string | null;
+          birthdate: string;
+          gender?: "M" | "F" | "X" | null;
+          t_shirt_size?: "XS" | "S" | "M" | "L" | "XL" | "XXL" | null;
+          emergency_contact_name?: string | null;
+          emergency_contact_phone?: string | null;
+          category: "junior" | "senior" | "mayors";
+          bib_number: number;
+          payment_status?: "pending" | "confirmed" | "failed";
+          payment_method?:
+            | "pago_movil"
+            | "transferencia"
+            | "stripe"
+            | "free"
+            | null;
+          payment_amount_ves?: number;
+          payment_amount_usd?: number;
+          payment_reference?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          event_id?: string;
+          full_name?: string;
+          email?: string;
+          phone?: string | null;
+          document_id?: string | null;
+          birthdate?: string;
+          gender?: "M" | "F" | "X" | null;
+          t_shirt_size?: "XS" | "S" | "M" | "L" | "XL" | "XXL" | null;
+          emergency_contact_name?: string | null;
+          emergency_contact_phone?: string | null;
+          category?: "junior" | "senior" | "mayors";
+          bib_number?: number;
+          payment_status?: "pending" | "confirmed" | "failed";
+          payment_method?:
+            | "pago_movil"
+            | "transferencia"
+            | "stripe"
+            | "free"
+            | null;
+          payment_amount_ves?: number;
+          payment_amount_usd?: number;
+          payment_reference?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "inscriptions_event_id_fkey";
+            columns: ["event_id"];
+            isOneToOne: false;
+            referencedRelation: "events";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: { [key: string]: never };
     Functions: { [key: string]: never };

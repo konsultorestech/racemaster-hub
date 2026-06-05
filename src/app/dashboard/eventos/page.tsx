@@ -120,7 +120,7 @@ export default async function EventsListPage() {
                         </Link>
                       </Button>
                       <Button asChild variant="outline" size="sm">
-                        <Link href={`/dashboard/eventos/${event.id}`}>
+                        <Link href={`/dashboard/eventos/${event.id}/editar`}>
                           <Edit className="h-3 w-3 mr-1" />
                           Editar
                         </Link>
