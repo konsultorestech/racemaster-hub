@@ -5,6 +5,8 @@ import type { Database } from "@/lib/supabase/types";
 export type Organizer = Database["public"]["Tables"]["organizers"]["Row"];
 export type OrganizerInsert =
   Database["public"]["Tables"]["organizers"]["Insert"];
+export type OrganizerUpdate =
+  Database["public"]["Tables"]["organizers"]["Update"];
 
 // Recupera un organizer por su clerk_user_id, o null si no existe todavia.
 export async function getOrganizerByClerkId(
@@ -37,6 +39,26 @@ export async function createOrganizer(
 
   if (error) {
     console.error("[db/organizers] createOrganizer:", error);
+    return null;
+  }
+  return data;
+}
+
+// Actualiza datos del organizer (perfil del club).
+export async function updateOrganizer(
+  id: string,
+  values: OrganizerUpdate,
+): Promise<Organizer | null> {
+  const supabase = createServerSupabase();
+  const { data, error } = await supabase
+    .from("organizers")
+    .update(values)
+    .eq("id", id)
+    .select()
+    .single();
+
+  if (error) {
+    console.error("[db/organizers] updateOrganizer:", error);
     return null;
   }
   return data;

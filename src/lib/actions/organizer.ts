@@ -1,9 +1,12 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { currentUser } from "@clerk/nextjs/server";
 import {
   createOrganizer,
   getOrganizerByClerkId,
+  updateOrganizer,
   type Organizer,
 } from "@/lib/db/organizers";
 import { slugify } from "@/lib/db/events";
@@ -37,4 +40,53 @@ export async function ensureOrganizerForCurrentUser(): Promise<Organizer | null>
     slug,
     plan: "junior",
   });
+}
+
+// ---------------------------------------------------------------------------
+// UPDATE
+// ---------------------------------------------------------------------------
+
+const profileSchema = z.object({
+  name: z.string().min(2, "Nombre requerido"),
+  state: z.string().optional().or(z.literal("")),
+  city: z.string().optional().or(z.literal("")),
+  country: z.string().length(2, "Pais en codigo ISO (2 letras)"),
+  preferredLanguage: z.enum(["es", "en", "pt"]),
+});
+
+export type UpdateOrganizerResult =
+  | { ok: true }
+  | { ok: false; error: string };
+
+export async function updateOrganizerAction(
+  input: unknown,
+): Promise<UpdateOrganizerResult> {
+  const organizer = await ensureOrganizerForCurrentUser();
+  if (!organizer) {
+    return { ok: false, error: "Debes iniciar sesion" };
+  }
+
+  const parsed = profileSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Datos invalidos",
+    };
+  }
+
+  const updated = await updateOrganizer(organizer.id, {
+    name: parsed.data.name,
+    state: parsed.data.state || null,
+    city: parsed.data.city || null,
+    country: parsed.data.country.toUpperCase(),
+    preferred_language: parsed.data.preferredLanguage,
+  });
+
+  if (!updated) {
+    return { ok: false, error: "No se pudo guardar el perfil" };
+  }
+
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/perfil");
+  return { ok: true };
 }

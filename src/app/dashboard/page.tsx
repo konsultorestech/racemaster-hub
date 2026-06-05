@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { listEventsByOrganizer } from "@/lib/db/events";
 import { ensureOrganizerForCurrentUser } from "@/lib/actions/organizer";
+import { getCountry } from "@/lib/countries";
 
 export default async function DashboardOverviewPage() {
   const user = await currentUser();
@@ -71,6 +72,18 @@ export default async function DashboardOverviewPage() {
                 {organizer.name}
               </span>{" "}
               · plan {organizer.plan}
+              {(() => {
+                const c = getCountry(organizer.country);
+                return c ? (
+                  <>
+                    {" "}
+                    ·{" "}
+                    <span className="font-medium text-zinc-700">
+                      {c.flag} {c.name}
+                    </span>
+                  </>
+                ) : null;
+              })()}
             </p>
           )}
         </div>

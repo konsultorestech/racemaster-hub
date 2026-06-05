@@ -14,6 +14,8 @@ export type Database = {
           plan: "junior" | "senior" | "mayors";
           state: string | null;
           city: string | null;
+          country: string;
+          preferred_language: string;
           verified: boolean;
           created_at: string;
           updated_at: string;
@@ -26,6 +28,8 @@ export type Database = {
           plan?: "junior" | "senior" | "mayors";
           state?: string | null;
           city?: string | null;
+          country?: string;
+          preferred_language?: string;
           verified?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -38,6 +42,8 @@ export type Database = {
           plan?: "junior" | "senior" | "mayors";
           state?: string | null;
           city?: string | null;
+          country?: string;
+          preferred_language?: string;
           verified?: boolean;
           created_at?: string;
           updated_at?: string;
