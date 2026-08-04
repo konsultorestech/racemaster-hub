@@ -16,6 +16,8 @@ export type Database = {
           city: string | null;
           country: string;
           preferred_language: string;
+          payment_instructions_pago_movil: string | null;
+          payment_instructions_transferencia: string | null;
           verified: boolean;
           created_at: string;
           updated_at: string;
@@ -30,6 +32,8 @@ export type Database = {
           city?: string | null;
           country?: string;
           preferred_language?: string;
+          payment_instructions_pago_movil?: string | null;
+          payment_instructions_transferencia?: string | null;
           verified?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -44,6 +48,8 @@ export type Database = {
           city?: string | null;
           country?: string;
           preferred_language?: string;
+          payment_instructions_pago_movil?: string | null;
+          payment_instructions_transferencia?: string | null;
           verified?: boolean;
           created_at?: string;
           updated_at?: string;

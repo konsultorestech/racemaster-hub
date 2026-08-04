@@ -6,7 +6,7 @@ import {
   MapPin,
   Trophy,
   Hash,
-  Mail,
+  Download,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -130,19 +130,16 @@ export default async function InscriptionConfirmationPage({
             )}
           </div>
 
-          <div className="border-t pt-4 text-sm text-zinc-600">
-            <p className="flex items-start gap-2">
-              <Mail className="h-4 w-4 mt-0.5 text-zinc-400 shrink-0" />
-              <span>
-                En Sprint 4 recibirás un email automático con esta confirmación
-                y, próximo al evento, tu dorsal en PDF.
-              </span>
-            </p>
-          </div>
         </CardContent>
       </Card>
 
-      <div className="flex justify-center">
+      <div className="flex justify-center gap-3">
+        <Button asChild className="rounded-full bg-lime-500 hover:bg-lime-600 text-zinc-950">
+          <a href={`/api/dorsal/${inscription.id}`} download>
+            <Download className="h-4 w-4 mr-1" />
+            Descargar dorsal (PDF)
+          </a>
+        </Button>
         <Button asChild variant="outline" className="rounded-full">
           <Link href={`/e/${event.slug}`}>Volver al evento</Link>
         </Button>

@@ -19,6 +19,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
 import { updateOrganizerAction } from "@/lib/actions/organizer";
 import { COUNTRIES, LANGUAGES } from "@/lib/countries";
 import type { Organizer } from "@/lib/db/organizers";
@@ -29,6 +30,8 @@ const schema = z.object({
   city: z.string().optional().or(z.literal("")),
   country: z.string().length(2),
   preferredLanguage: z.enum(["es", "en", "pt"]),
+  paymentInstructionsPagoMovil: z.string().optional().or(z.literal("")),
+  paymentInstructionsTransferencia: z.string().optional().or(z.literal("")),
 });
 
 type FormInput = z.input<typeof schema>;
@@ -53,6 +56,10 @@ export default function ProfileForm({ organizer }: { organizer: Organizer }) {
       city: organizer.city ?? "",
       country: organizer.country,
       preferredLanguage: organizer.preferred_language as "es" | "en" | "pt",
+      paymentInstructionsPagoMovil:
+        organizer.payment_instructions_pago_movil ?? "",
+      paymentInstructionsTransferencia:
+        organizer.payment_instructions_transferencia ?? "",
     },
   });
 
@@ -156,6 +163,46 @@ export default function ProfileForm({ organizer }: { organizer: Organizer }) {
                 US, moneda local...) y métodos de pago cuando hagamos
                 multi-país.
               </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Datos de cobro</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-xs text-zinc-500">
+              Este texto lo verán los corredores al elegir Pago Móvil o
+              transferencia bancaria en el formulario de inscripción. Escribe
+              banco, cédula/RIF, teléfono o número de cuenta según te
+              convenga — es texto libre.
+            </p>
+            <div className="space-y-1.5">
+              <Label htmlFor="paymentInstructionsPagoMovil">
+                Instrucciones para Pago Móvil
+              </Label>
+              <Textarea
+                id="paymentInstructionsPagoMovil"
+                rows={3}
+                placeholder={
+                  "Banco: Banesco\nCédula: V-12.345.678\nTeléfono: 0414-1234567"
+                }
+                {...register("paymentInstructionsPagoMovil")}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="paymentInstructionsTransferencia">
+                Instrucciones para transferencia bancaria
+              </Label>
+              <Textarea
+                id="paymentInstructionsTransferencia"
+                rows={3}
+                placeholder={
+                  "Banco: Banesco\nCuenta: 0134-1234-56-1234567890\nTitular: Falcón Trail Runners"
+                }
+                {...register("paymentInstructionsTransferencia")}
+              />
             </div>
           </CardContent>
         </Card>

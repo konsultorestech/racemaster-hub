@@ -52,6 +52,8 @@ const profileSchema = z.object({
   city: z.string().optional().or(z.literal("")),
   country: z.string().length(2, "Pais en codigo ISO (2 letras)"),
   preferredLanguage: z.enum(["es", "en", "pt"]),
+  paymentInstructionsPagoMovil: z.string().optional().or(z.literal("")),
+  paymentInstructionsTransferencia: z.string().optional().or(z.literal("")),
 });
 
 export type UpdateOrganizerResult =
@@ -80,6 +82,10 @@ export async function updateOrganizerAction(
     city: parsed.data.city || null,
     country: parsed.data.country.toUpperCase(),
     preferred_language: parsed.data.preferredLanguage,
+    payment_instructions_pago_movil:
+      parsed.data.paymentInstructionsPagoMovil || null,
+    payment_instructions_transferencia:
+      parsed.data.paymentInstructionsTransferencia || null,
   });
 
   if (!updated) {

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getEventBySlug } from "@/lib/db/events";
+import { getOrganizerById } from "@/lib/db/organizers";
 import InscriptionForm from "./inscription-form";
 
 type Params = Promise<{ slug: string }>;
@@ -20,6 +21,7 @@ export default async function InscriptionPage({
   const isFree =
     Number(event.price_usd) === 0 && Number(event.price_ves) === 0;
   const slotsLeft = event.max_participants - event.registered_count;
+  const organizer = isFree ? null : await getOrganizerById(event.organizer_id);
 
   return (
     <InscriptionForm
@@ -31,6 +33,12 @@ export default async function InscriptionPage({
       priceVes={event.price_ves}
       isFree={isFree}
       slotsLeft={slotsLeft}
+      paymentInstructionsPagoMovil={
+        organizer?.payment_instructions_pago_movil ?? null
+      }
+      paymentInstructionsTransferencia={
+        organizer?.payment_instructions_transferencia ?? null
+      }
     />
   );
 }

@@ -26,6 +26,25 @@ export async function getOrganizerByClerkId(
   return data;
 }
 
+// Recupera un organizer por su id (para mostrar sus datos de cobro en el
+// formulario publico de inscripcion).
+export async function getOrganizerById(
+  id: string,
+): Promise<Organizer | null> {
+  const supabase = createServerSupabase();
+  const { data, error } = await supabase
+    .from("organizers")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("[db/organizers] getOrganizerById:", error);
+    return null;
+  }
+  return data;
+}
+
 // Crea un organizer nuevo asociado a un usuario Clerk.
 export async function createOrganizer(
   values: OrganizerInsert,

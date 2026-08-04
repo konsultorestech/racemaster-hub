@@ -44,6 +44,28 @@ export async function createInscription(
   return data;
 }
 
+export async function updateInscriptionPayment(
+  id: string,
+  values: Pick<
+    InscriptionRow,
+    "payment_status" | "payment_method" | "payment_reference"
+  >,
+): Promise<InscriptionRow | null> {
+  const supabase = createServerSupabase();
+  const { data, error } = await supabase
+    .from("inscriptions")
+    .update(values)
+    .eq("id", id)
+    .select()
+    .single();
+
+  if (error) {
+    console.error("[db/inscriptions] updateInscriptionPayment:", error);
+    return null;
+  }
+  return data;
+}
+
 export async function getInscriptionById(
   id: string,
 ): Promise<InscriptionRow | null> {

@@ -6,7 +6,15 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ArrowLeft, ArrowRight, Calendar, MapPin } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Calendar,
+  CreditCard,
+  Landmark,
+  MapPin,
+  Smartphone,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,11 +55,17 @@ type Props = {
   priceVes: number;
   isFree: boolean;
   slotsLeft: number;
+  paymentInstructionsPagoMovil: string | null;
+  paymentInstructionsTransferencia: string | null;
 };
+
+type PaymentMethod = "stripe" | "pago_movil" | "transferencia";
 
 export default function InscriptionForm(props: Props) {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("stripe");
+  const [paymentReference, setPaymentReference] = useState("");
 
   const {
     register,
@@ -72,9 +86,24 @@ export default function InscriptionForm(props: Props) {
 
   async function onSubmit(values: FormValues) {
     setServerError(null);
-    const result = await createInscriptionAction(props.eventSlug, values);
+
+    if (!props.isFree && paymentMethod !== "stripe" && !paymentReference.trim()) {
+      setServerError("Ingresa el número de referencia del pago.");
+      return;
+    }
+
+    const result = await createInscriptionAction(
+      props.eventSlug,
+      values,
+      props.isFree ? "stripe" : paymentMethod,
+      paymentMethod !== "stripe" ? paymentReference.trim() : undefined,
+    );
     if (!result.ok) {
       setServerError(result.error);
+      return;
+    }
+    if (result.checkoutUrl) {
+      window.location.href = result.checkoutUrl;
       return;
     }
     router.push(
@@ -278,6 +307,76 @@ export default function InscriptionForm(props: Props) {
           </CardContent>
         </Card>
 
+        {!props.isFree && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Método de pago</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid sm:grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod("stripe")}
+                  className={`flex items-center gap-2 rounded-lg border-2 px-3 py-2.5 text-sm font-medium transition-colors ${
+                    paymentMethod === "stripe"
+                      ? "border-lime-500 bg-lime-50"
+                      : "border-zinc-200 hover:border-zinc-300"
+                  }`}
+                >
+                  <CreditCard className="h-4 w-4" />
+                  Tarjeta
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod("pago_movil")}
+                  className={`flex items-center gap-2 rounded-lg border-2 px-3 py-2.5 text-sm font-medium transition-colors ${
+                    paymentMethod === "pago_movil"
+                      ? "border-lime-500 bg-lime-50"
+                      : "border-zinc-200 hover:border-zinc-300"
+                  }`}
+                >
+                  <Smartphone className="h-4 w-4" />
+                  Pago Móvil
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod("transferencia")}
+                  className={`flex items-center gap-2 rounded-lg border-2 px-3 py-2.5 text-sm font-medium transition-colors ${
+                    paymentMethod === "transferencia"
+                      ? "border-lime-500 bg-lime-50"
+                      : "border-zinc-200 hover:border-zinc-300"
+                  }`}
+                >
+                  <Landmark className="h-4 w-4" />
+                  Transferencia
+                </button>
+              </div>
+
+              {paymentMethod !== "stripe" && (
+                <div className="space-y-3">
+                  <div className="rounded-lg bg-zinc-50 border p-3 text-sm whitespace-pre-line">
+                    {(paymentMethod === "pago_movil"
+                      ? props.paymentInstructionsPagoMovil
+                      : props.paymentInstructionsTransferencia) ||
+                      "El organizador aún no cargó los datos de cobro para este método. Contáctalo antes de inscribirte."}
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="paymentReference">
+                      Número de referencia del pago *
+                    </Label>
+                    <Input
+                      id="paymentReference"
+                      placeholder="Ej: 001234567890"
+                      value={paymentReference}
+                      onChange={(e) => setPaymentReference(e.target.value)}
+                    />
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
         {serverError && (
           <Card className="border-red-300 bg-red-50">
             <CardContent className="pt-4 text-sm text-red-700">
@@ -292,7 +391,9 @@ export default function InscriptionForm(props: Props) {
           <p className="text-xs text-zinc-500 max-w-md">
             {props.isFree
               ? "Al inscribirte aceptas las condiciones del evento. La inscripción queda confirmada al instante porque este evento es gratuito."
-              : "Al inscribirte aceptas las condiciones del evento. Te enviaremos los datos de pago al confirmar."}
+              : paymentMethod === "stripe"
+                ? "Al inscribirte aceptas las condiciones del evento. Pagarás con tarjeta en el siguiente paso."
+                : "Al inscribirte aceptas las condiciones del evento. Tu pago quedará pendiente hasta que el organizador lo verifique."}
           </p>
           <Button
             type="submit"

@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { ensureOrganizerForCurrentUser } from "@/lib/actions/organizer";
 import { listEventsByOrganizer } from "@/lib/db/events";
 import { listInscriptionsByEvent } from "@/lib/db/inscriptions";
+import PaymentActions from "./payment-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -204,10 +205,29 @@ export default async function InscriptionsPage() {
                                     Confirmado
                                   </Badge>
                                 ) : insc.payment_status === "pending" ? (
-                                  <Badge className="bg-amber-100 text-amber-900 border-0">
-                                    <Clock className="h-3 w-3 mr-1" />
-                                    Pendiente
-                                  </Badge>
+                                  <div className="space-y-1.5">
+                                    <Badge className="bg-amber-100 text-amber-900 border-0">
+                                      <Clock className="h-3 w-3 mr-1" />
+                                      Pendiente
+                                    </Badge>
+                                    {(insc.payment_method === "pago_movil" ||
+                                      insc.payment_method ===
+                                        "transferencia") && (
+                                      <>
+                                        <p className="text-xs text-zinc-500">
+                                          {insc.payment_method ===
+                                          "pago_movil"
+                                            ? "Pago Móvil"
+                                            : "Transferencia"}{" "}
+                                          · Ref:{" "}
+                                          {insc.payment_reference ?? "—"}
+                                        </p>
+                                        <PaymentActions
+                                          inscriptionId={insc.id}
+                                        />
+                                      </>
+                                    )}
+                                  </div>
                                 ) : (
                                   <Badge
                                     variant="destructive"
