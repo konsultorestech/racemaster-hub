@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import { stripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe";
 import { updateInscriptionPayment } from "@/lib/db/inscriptions";
 
 // Stripe firma cada request con STRIPE_WEBHOOK_SECRET. Necesitamos el body
@@ -11,7 +11,7 @@ export async function POST(req: Request) {
 
   let event: Stripe.Event;
   try {
-    event = stripe.webhooks.constructEvent(
+    event = getStripe().webhooks.constructEvent(
       body,
       signature!,
       process.env.STRIPE_WEBHOOK_SECRET!,

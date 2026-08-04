@@ -10,7 +10,7 @@ import {
   updateInscriptionPayment,
 } from "@/lib/db/inscriptions";
 import { getEventById, getEventBySlug } from "@/lib/db/events";
-import { stripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe";
 import { ensureOrganizerForCurrentUser } from "@/lib/actions/organizer";
 import { sendInscriptionConfirmationEmail } from "@/lib/email/inscription-confirmation";
 
@@ -113,7 +113,7 @@ export async function createInscriptionAction(
   }
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL!;
-  const session = await stripe.checkout.sessions.create({
+  const session = await getStripe().checkout.sessions.create({
     mode: "payment",
     payment_method_types: ["card"],
     customer_email: parsed.data.email,
